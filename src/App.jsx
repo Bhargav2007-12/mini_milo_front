@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 
-// Backend address. Start FastAPI on this port before using the chat.
-const API_BASE = "http://127.0.0.1:8000";
-const WS_BASE = "ws://127.0.0.1:8000";
+// Backend address. Unset VITE_API_BASE_URL keeps local development on port 8000.
+// Production must set it to the Render HTTPS URL. The WebSocket scheme follows it.
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000")
+  .trim()
+  .replace(/\/+$/, "");
+const WS_BASE = API_BASE.replace(/^https:/i, "wss:").replace(/^http:/i, "ws:");
 
 // Must match EXCHANGE_LIMIT in backend/main.py.
 const EXCHANGE_LIMIT = 10;
@@ -73,7 +76,7 @@ function App() {
       setProfiles(data);
       setError("");
     } catch (loadError) {
-      setError("Could not load profiles. Start the backend on port 8000 and refresh.");
+      setError("Could not load profiles. Check that the backend is available and refresh.");
     }
   }
 
